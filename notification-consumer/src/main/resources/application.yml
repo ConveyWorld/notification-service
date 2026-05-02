@@ -1,0 +1,80 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: notification-consumer
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: notification-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      max-poll-records: 50
+      fetch-min-size: 1
+      fetch-max-wait: 500
+      enable-auto-commit: false   # manual ack for reliability
+      properties:
+        spring.json.trusted.packages: "com.enterprise.*"
+        spring.json.value.default.type: "com.enterprise.notification.dto.NotificationEvent"
+        spring.json.use.type.headers: false
+        isolation.level: read_committed
+    listener:
+      ack-mode: MANUAL_IMMEDIATE
+      concurrency: 3              # threads per consumer
+      poll-timeout: 3000
+    properties:
+      security.protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.enterprise: DEBUG
+    org.springframework.kafka: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{correlationId}] %logger{36} - %msg%n"
+
+app:
+  kafka:
+    topics:
+      notification: notification-events
+      notification-dlt: notification-events-dlt
+    consumer:
+      retry:
+        max-attempts: 3
+        backoff-initial-interval: 1000
+        backoff-multiplier: 2.0
+        backoff-max-interval: 10000
+
+  firebase:
+    credentials-file: ${FIREBASE_CREDENTIALS_FILE:classpath:firebase-service-account.json}
+    project-id: ${FIREBASE_PROJECT_ID:your-firebase-project-id}
+
+resilience4j:
+  retry:
+    instances:
+      firebase:
+        max-attempts: 3
+        wait-duration: 2s
+        retry-exceptions:
+          - com.enterprise.notification.exception.FirebaseException
+  circuitbreaker:
+    instances:
+      firebase:
+        failure-rate-threshold: 50
+        minimum-number-of-calls: 10
+        sliding-window-size: 20
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 5

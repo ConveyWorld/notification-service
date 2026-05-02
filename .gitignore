@@ -1,0 +1,67 @@
+# ========================
+# Java / Maven / Gradle
+# ========================
+target/
+build/
+*.jar
+*.war
+*.ear
+
+# Logs
+logs/
+*.log
+
+# ========================
+# IDE (IntelliJ)
+# ========================
+.idea/
+*.iml
+out/
+
+# ========================
+# OS (macOS)
+# ========================
+.DS_Store
+
+# ========================
+# Environment / Config
+# ========================
+.env
+*.env
+
+# ========================
+# Secrets (QUAN TRỌNG)
+# ========================
+secrets/
+*.key
+*.pem
+*.p12
+*.json
+
+# Firebase config
+firebase-service-account.json
+
+# ========================
+# Docker
+# ========================
+docker-data/
+*.pid
+
+# ========================
+# Node (nếu có UI sau này)
+# ========================
+node_modules/
+.next/
+dist/
+
+# ========================
+# Test / Coverage
+# ========================
+coverage/
+jacoco.exec
+
+# ========================
+# Temp files
+# ========================
+tmp/
+*.tmp
