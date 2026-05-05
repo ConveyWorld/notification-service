@@ -34,8 +34,6 @@ REST Client
 | Resilience4j    | 2.2.0          |
 | Kafka           | 3.7.x          |
 
-> **Note:** Java 25 and Spring Boot 4 are not yet GA (as of 2025). This project uses Java 21 LTS + Spring Boot 3.3.x — the current enterprise standard.
-
 ---
 
 ## Quick Start
